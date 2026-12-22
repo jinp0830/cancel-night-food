@@ -80,9 +80,9 @@
   }
 
   function titleForKcal(kcal) {
-    if (kcal >= 4500) return "深夜健身房馆长";
-    if (kcal >= 2500) return "夜宵守门员";
-    if (kcal >= 1000) return "夜宵劝退员";
+    if (kcal >= 13000) return "深夜健身房馆长";
+    if (kcal >= 10000) return "夜宵守门员";
+    if (kcal >= 6000) return "夜宵劝退员";
     return "路过的夜宵";
   }
 
@@ -101,6 +101,12 @@
       return "healthy";
     }
     return "snack";
+  }
+
+  function hasVisibleHealthy(items) {
+    return (items || []).some(function (item) {
+      return item && item.kind === "healthy";
+    });
   }
 
   function pickFoodId(kind, unitRandom) {
@@ -127,5 +133,6 @@
     fallDurationMs,
     pickKind,
     pickFoodId,
+    hasVisibleHealthy,
   };
 });

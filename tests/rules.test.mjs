@@ -146,13 +146,13 @@ describe("titles", () => {
   it("maps kcal bands to the four result titles", () => {
     const rules = loadRules();
     assert.equal(rules.titleForKcal(0), "路过的夜宵");
-    assert.equal(rules.titleForKcal(999), "路过的夜宵");
-    assert.equal(rules.titleForKcal(1000), "夜宵劝退员");
-    assert.equal(rules.titleForKcal(2499), "夜宵劝退员");
-    assert.equal(rules.titleForKcal(2500), "夜宵守门员");
-    assert.equal(rules.titleForKcal(4499), "夜宵守门员");
-    assert.equal(rules.titleForKcal(4500), "深夜健身房馆长");
-    assert.equal(rules.titleForKcal(9000), "深夜健身房馆长");
+    assert.equal(rules.titleForKcal(5999), "路过的夜宵");
+    assert.equal(rules.titleForKcal(6000), "夜宵劝退员");
+    assert.equal(rules.titleForKcal(9999), "夜宵劝退员");
+    assert.equal(rules.titleForKcal(10000), "夜宵守门员");
+    assert.equal(rules.titleForKcal(12999), "夜宵守门员");
+    assert.equal(rules.titleForKcal(13000), "深夜健身房馆长");
+    assert.equal(rules.titleForKcal(15990), "深夜健身房馆长");
   });
 });
 
@@ -189,5 +189,18 @@ describe("round helpers", () => {
     assert.equal(rules.pickKind(0.2, false), "snack");
     assert.equal(rules.pickKind(0.1, true), "snack");
     assert.equal(rules.HEALTHY_CHANCE, 1 / 6);
+  });
+
+  it("counts a fading healthy item as still on screen", () => {
+    const rules = loadRules();
+    const fading = [{ kind: "healthy", type: "water", mode: "fade" }];
+    const falling = [{ kind: "healthy", type: "egg", mode: "fall" }];
+    const snacksOnly = [{ kind: "snack", type: "cake", mode: "fall" }];
+
+    assert.equal(rules.hasVisibleHealthy(fading), true);
+    assert.equal(rules.hasVisibleHealthy(falling), true);
+    assert.equal(rules.hasVisibleHealthy(snacksOnly), false);
+    assert.equal(rules.hasVisibleHealthy([]), false);
+    assert.equal(rules.pickKind(0.1, rules.hasVisibleHealthy(fading)), "snack");
   });
 });

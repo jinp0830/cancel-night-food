@@ -117,9 +117,7 @@
   }
 
   function healthyOnScreen() {
-    return state.items.some(function (item) {
-      return item.kind === "healthy" && item.mode === "fall";
-    });
+    return rules.hasVisibleHealthy(state.items);
   }
 
   function spawnItem(forcedType, forcedX, forcedY) {
