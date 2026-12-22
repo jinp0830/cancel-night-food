@@ -128,33 +128,57 @@
   }
 
   function drawCake(ctx) {
+    function slicePath(topY, botY, topHalf, botHalf) {
+      ctx.beginPath();
+      ctx.moveTo(-topHalf, topY);
+      ctx.lineTo(topHalf, topY);
+      ctx.lineTo(botHalf, botY);
+      ctx.lineTo(-botHalf, botY);
+      ctx.closePath();
+    }
+
+    slicePath(-16, 28, 16, 26);
     ctx.fillStyle = "#E8C9A0";
-    ctx.beginPath();
-    ctx.moveTo(0, -22);
-    ctx.lineTo(26, 26);
-    ctx.lineTo(-26, 26);
-    ctx.closePath();
     ctx.fill();
 
     ctx.fillStyle = "#D7B184";
+    ctx.fillRect(-20, 6, 40, 8);
+
+    ctx.fillStyle = "#F6EFE6";
     ctx.beginPath();
-    ctx.moveTo(0, -22);
-    ctx.lineTo(8, -6);
-    ctx.lineTo(-8, -6);
+    ctx.moveTo(-18, 4);
+    ctx.lineTo(18, 4);
+    ctx.lineTo(20, 10);
+    ctx.lineTo(-20, 10);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#F3E2C8";
+    ctx.beginPath();
+    ctx.moveTo(-16, -16);
+    ctx.lineTo(16, -16);
+    ctx.lineTo(18, 4);
+    ctx.lineTo(-18, 4);
     ctx.closePath();
     ctx.fill();
 
     ctx.fillStyle = "#F6EFE6";
     ctx.beginPath();
-    ctx.ellipse(0, -20, 12, 7, 0, 0, Math.PI * 2);
+    ctx.moveTo(-16, -22);
+    ctx.lineTo(16, -22);
+    ctx.lineTo(16, -14);
+    ctx.lineTo(-16, -14);
+    ctx.closePath();
     ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(-6, -16, 6, 4, 0, 0, Math.PI * 2);
-    ctx.fill();
+
+    ctx.strokeStyle = "#D2B48A";
+    ctx.lineWidth = 1.5;
+    slicePath(-16, 28, 16, 26);
+    ctx.stroke();
 
     ctx.fillStyle = "#C4453C";
     ctx.beginPath();
-    ctx.arc(2, -26, 5, 0, Math.PI * 2);
+    ctx.arc(0, -26, 5.5, 0, Math.PI * 2);
     ctx.fill();
   }
 

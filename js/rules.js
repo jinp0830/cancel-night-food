@@ -86,6 +86,25 @@
     return "路过的夜宵";
   }
 
+  function nextTitlePrompt(kcal) {
+    if (kcal >= 13000) return "已经是最高称号，再来一局守住它";
+    if (kcal >= 10000) return "再来一局，冲「深夜健身房馆长」";
+    if (kcal >= 6000) return "再来一局，冲「夜宵守门员」";
+    return "再来一局，冲「夜宵劝退员」";
+  }
+
+  function visualDiameter(width) {
+    if (width <= 360) return 80;
+    if (width >= 390) return 92;
+    return Math.round(80 + ((width - 360) / 30) * 12);
+  }
+
+  function targetSnackCount(elapsedMs) {
+    if (elapsedMs < 4000) return 4;
+    if (elapsedMs < 18000) return 6;
+    return 6;
+  }
+
   function spawnIntervalMs(elapsedMs) {
     const t = Math.max(0, Math.min(1, elapsedMs / ROUND_MS));
     return Math.round(SPAWN_START_MS + (SPAWN_END_MS - SPAWN_START_MS) * t);
@@ -129,6 +148,9 @@
     missSnack,
     missHealthy,
     titleForKcal,
+    nextTitlePrompt,
+    visualDiameter,
+    targetSnackCount,
     spawnIntervalMs,
     fallDurationMs,
     pickKind,

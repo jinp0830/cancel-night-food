@@ -154,6 +154,15 @@ describe("titles", () => {
     assert.equal(rules.titleForKcal(13000), "深夜健身房馆长");
     assert.equal(rules.titleForKcal(15990), "深夜健身房馆长");
   });
+
+  it("prompts the next title until the top title is reached", () => {
+    const rules = loadRules();
+    assert.equal(rules.nextTitlePrompt(0), "再来一局，冲「夜宵劝退员」");
+    assert.equal(rules.nextTitlePrompt(5999), "再来一局，冲「夜宵劝退员」");
+    assert.equal(rules.nextTitlePrompt(6000), "再来一局，冲「夜宵守门员」");
+    assert.equal(rules.nextTitlePrompt(10000), "再来一局，冲「深夜健身房馆长」");
+    assert.equal(rules.nextTitlePrompt(13000), "已经是最高称号，再来一局守住它");
+  });
 });
 
 describe("round helpers", () => {
@@ -202,5 +211,16 @@ describe("round helpers", () => {
     assert.equal(rules.hasVisibleHealthy(snacksOnly), false);
     assert.equal(rules.hasVisibleHealthy([]), false);
     assert.equal(rules.pickKind(0.1, rules.hasVisibleHealthy(fading)), "snack");
+  });
+
+  it("uses larger visual sizes and keeps at least four snacks early, then five to seven", () => {
+    const rules = loadRules();
+    assert.equal(rules.visualDiameter(390), 92);
+    assert.equal(rules.visualDiameter(360), 80);
+    assert.equal(rules.targetSnackCount(0), 4);
+    const mid = rules.targetSnackCount(15000);
+    const late = rules.targetSnackCount(28000);
+    assert.ok(mid >= 5 && mid <= 7);
+    assert.ok(late >= 5 && late <= 7);
   });
 });

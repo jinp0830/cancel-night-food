@@ -18,6 +18,7 @@
     resultKcal: document.getElementById("result-kcal"),
     resultTitle: document.getElementById("result-title"),
     resultCombo: document.getElementById("result-combo"),
+    resultNext: document.getElementById("result-next"),
   };
 
   const ctx = els.canvas.getContext("2d");
@@ -27,6 +28,7 @@
     phase: "loading",
     round: rules.createRound(),
     items: [],
+    decor: [],
     crumbs: [],
     floats: [],
     elapsedMs: 0,
@@ -42,11 +44,27 @@
   };
 
   function visualSize() {
-    return window.innerWidth <= 360 ? 64 : 72;
+    return rules.visualDiameter(window.innerWidth);
   }
 
   function hitSize() {
     return Math.max(88, visualSize());
+  }
+
+  function snackCount() {
+    return state.items.filter(function (item) {
+      return item.kind === "snack" && (item.mode === "fall" || item.mode === "squash");
+    }).length;
+  }
+
+  function spawnLaneBusy() {
+    const box = layout();
+    const spawnY = box.hudBottom + visualSize() / 2 + 6;
+    const gap = hitSize() * 0.55;
+    const nearby = state.items.filter(function (item) {
+      return item.mode === "fall" && Math.abs(item.y - spawnY) < gap;
+    });
+    return nearby.length >= 2;
   }
 
   function layout() {
@@ -89,6 +107,21 @@
     els.app.dataset.phase = phase;
   }
 
+  function resetDecor() {
+    const size = visualSize() * 0.85;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    state.decor = rules.SNACK_IDS.map(function (type, index) {
+      return {
+        type: type,
+        x: index % 2 === 0 ? width * 0.22 : width * 0.78,
+        y: height * (0.1 + index * 0.22),
+        size: size,
+        speed: 26 + index * 5,
+      };
+    });
+  }
+
   function resetRound() {
     state.round = rules.createRound();
     state.items = [];
@@ -104,6 +137,7 @@
 
   function startRound() {
     resetRound();
+    seedOpeningSnacks();
     showPhase("play");
     state.lastTs = 0;
   }
@@ -120,6 +154,45 @@
     return rules.hasVisibleHealthy(state.items);
   }
 
+  function overlapScore(x, y, hit) {
+    let score = 0;
+    const minDist = hit * 0.88;
+    state.items.forEach(function (item) {
+      if (item.mode !== "fall") return;
+      const dx = Math.abs(item.x - x);
+      const dy = Math.abs(item.y - y);
+      if (dx < minDist && dy < minDist) {
+        score += minDist - dx + (minDist - dy);
+      }
+    });
+    return score;
+  }
+
+  function chooseSpawnX(y, hit, minX, maxX) {
+    let bestX = minX + Math.random() * (maxX - minX);
+    let bestScore = Infinity;
+    for (let i = 0; i < 12; i += 1) {
+      const x = minX + Math.random() * (maxX - minX);
+      const score = overlapScore(x, y, hit);
+      if (score < bestScore) {
+        bestScore = score;
+        bestX = x;
+      }
+      if (score === 0) return x;
+    }
+    return bestX;
+  }
+
+  function seedOpeningSnacks() {
+    const box = layout();
+    const size = visualSize();
+    const span = Math.max(120, box.playBottom - box.hudBottom - size);
+    for (let i = 0; i < 4; i += 1) {
+      const y = box.hudBottom + size / 2 + 12 + (span * (i + 0.35)) / 4.5;
+      spawnItem(rules.SNACK_IDS[i], null, y);
+    }
+  }
+
   function spawnItem(forcedType, forcedX, forcedY) {
     const box = layout();
     const size = visualSize();
@@ -130,8 +203,8 @@
     const type = forcedType || rules.pickFoodId(kind, Math.random());
     const minX = box.playLeft + hit / 2;
     const maxX = Math.max(minX, box.playRight - hit / 2);
-    const x = forcedX != null ? forcedX : minX + Math.random() * (maxX - minX);
     const y = forcedY != null ? forcedY : box.hudBottom + size / 2 + 6;
+    const x = forcedX != null ? forcedX : chooseSpawnX(y, hit, minX, maxX);
     const duration = rules.fallDurationMs(Math.random());
     const endY = box.playBottom + size;
     state.items.push({
@@ -173,20 +246,20 @@
   }
 
   function spawnCrumbs(item) {
-    const count = 6 + Math.floor(Math.random() * 3);
+    const count = 12 + Math.floor(Math.random() * 5);
     const color = art.crumbColor(item.type);
     for (let i = 0; i < count; i += 1) {
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-      const dist = 24 + Math.random() * 16;
+      const dist = 36 + Math.random() * 28;
       state.crumbs.push({
         x: item.x,
         y: item.y,
         vx: Math.cos(angle) * dist,
         vy: Math.sin(angle) * dist,
-        size: 5 + Math.random() * 5,
+        size: 3 + Math.random() * 8,
         color: color,
         age: 0,
-        life: 280,
+        life: 360,
       });
     }
     state.floats.push({
@@ -256,6 +329,7 @@
     els.resultKcal.textContent = String(state.round.kcal);
     els.resultTitle.textContent = rules.titleForKcal(state.round.kcal);
     els.resultCombo.textContent = "最高连击 ×" + state.round.maxCombo;
+    els.resultNext.textContent = rules.nextTitlePrompt(state.round.kcal);
     showPhase("result");
   }
 
@@ -293,13 +367,26 @@
   }
 
   function update(dt) {
+    if (state.phase === "start") {
+      state.decor.forEach(function (item) {
+        item.y += (item.speed * dt) / 1000;
+        if (item.y - item.size > window.innerHeight) {
+          item.y = -item.size * 0.4;
+        }
+      });
+    }
+
     if (state.phase === "play" && !state.paused) {
       state.elapsedMs += dt;
       state.round.remainingMs = Math.max(0, rules.ROUND_MS - state.elapsedMs);
       state.spawnWaitMs -= dt;
-      if (state.round.remainingMs > 0 && state.spawnWaitMs <= 0) {
-        spawnItem();
-        state.spawnWaitMs += rules.spawnIntervalMs(state.elapsedMs);
+      if (state.round.remainingMs > 0) {
+        const snacks = snackCount();
+        const target = rules.targetSnackCount(state.elapsedMs);
+        if (!spawnLaneBusy() && snacks < 7 && (snacks < target || state.spawnWaitMs <= 0)) {
+          spawnItem();
+          state.spawnWaitMs = rules.spawnIntervalMs(state.elapsedMs);
+        }
       }
 
       for (let i = state.items.length - 1; i >= 0; i -= 1) {
@@ -320,7 +407,7 @@
           }
         } else if (item.mode === "squash") {
           item.squashMs += dt;
-          if (item.squashMs >= 80) {
+          if (item.squashMs >= 120) {
             spawnCrumbs(item);
             state.items.splice(i, 1);
           }
@@ -392,19 +479,32 @@
     const w = window.innerWidth;
     const h = window.innerHeight;
     ctx.clearRect(0, 0, w, h);
+    if (state.phase === "start") {
+      state.decor.forEach(function (item) {
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.translate(item.x, item.y);
+        art.drawFood(ctx, item.type, item.size);
+        ctx.restore();
+      });
+      return;
+    }
     if (state.phase !== "play" && state.phase !== "ending") return;
 
     state.items.forEach(function (item) {
       ctx.save();
-      ctx.translate(item.x, item.y);
+      let wobble = 0;
       let alpha = 1;
       let sx = 1;
       let sy = 1;
       if (item.mode === "squash") {
-        const t = Math.min(1, item.squashMs / 80);
-        sx = 1 + 0.08 * t;
-        sy = 1 - 0.18 * t;
+        const t = Math.min(1, item.squashMs / 90);
+        sx = 1 + 0.22 * t;
+        sy = 1 - 0.38 * t;
+        const wobbleT = Math.min(1, item.squashMs / 120);
+        wobble = Math.sin(wobbleT * Math.PI * 2) * 3;
       }
+      ctx.translate(item.x + wobble, item.y);
       if (item.mode === "fade") {
         const life = item.fadeLife || 240;
         alpha = Math.max(0, 1 - item.fadeMs / life);
@@ -486,12 +586,14 @@
         };
       }),
       crumbs: state.crumbs.length,
+      snackCount: snackCount(),
       title: rules.titleForKcal(state.round.kcal),
     };
   }
 
   function boot() {
     resizeCanvas();
+    resetDecor();
     const started = performance.now();
     showPhase("start");
     if (performance.now() - started > 400) {
@@ -500,7 +602,10 @@
     requestAnimationFrame(frame);
   }
 
-  window.addEventListener("resize", resizeCanvas);
+  window.addEventListener("resize", function () {
+    resizeCanvas();
+    resetDecor();
+  });
   window.addEventListener("orientationchange", resizeCanvas);
   document.addEventListener("visibilitychange", onVisibility);
   els.app.addEventListener("pointerdown", onPointer, { passive: false });
