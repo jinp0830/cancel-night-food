@@ -1,0 +1,9 @@
+{
+  "name": "cancel-night-food",
+  "private": true,
+  "description": "《点掉夜宵》竖屏 H5 小游戏",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "python3 -m http.server 4173"
+  }
+}
