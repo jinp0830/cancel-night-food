@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <title>点掉夜宵</title>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div id="safe-probe" aria-hidden="true"></div>
+    <div id="app" data-phase="start">
+      <canvas id="stage" aria-hidden="true"></canvas>
+
+      <section id="screen-start" class="screen">
+        <h1>《点掉夜宵》</h1>
+        <p class="rule-line">点掉夜宵，别点健康餐</p>
+        <p class="tap-hint">点任意处开始</p>
+        <p id="loading-hint" hidden>准备中</p>
+      </section>
+
+      <section id="screen-play" class="screen" hidden>
+        <header class="top-bar">
+          <div id="time-left">30</div>
+          <div id="kcal-blocked">挡下 0 大卡</div>
+        </header>
+        <div id="combo-label">连击 ×0</div>
+        <div id="combo-break" hidden>连击断了</div>
+      </section>
+
+      <section id="screen-result" class="screen" hidden>
+        <p class="eyebrow">今晚你挡下了</p>
+        <p class="result-score">
+          <span id="result-kcal">0</span>
+          <span class="result-unit">大卡</span>
+        </p>
+        <p id="result-title">路过的夜宵</p>
+        <p id="result-combo">最高连击 ×0</p>
+        <p class="tap-hint">点任意处再来一局</p>
+        <p class="share-hint">截图就可以发</p>
+      </section>
+
+      <div id="overlay-pause" class="overlay" hidden>点任意处继续</div>
+    </div>
+
+    <script src="./js/rules.js"></script>
+    <script src="./js/food.js"></script>
+    <script src="./js/audio.js"></script>
+    <script src="./js/game.js"></script>
+  </body>
+</html>
